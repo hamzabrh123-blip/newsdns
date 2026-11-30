@@ -265,10 +265,10 @@
                        {% else %}linear-gradient(135deg, #ffd814 0%, #ff9900 100%)
                        {% endif %}{% endwith %}; color: {% if 'amazon' in store_name|lower %}#111{% else %}#fff{% endif %};">
                         
-                        <span style="font-size: 13px; font-weight: 900; letter-spacing: 0.3px; pointer-events: none;">SHOP NOW</span>
+                        <span style="font-size: 13px; font-weight: 900; letter-spacing: 0.3px; pointer-events: none; color : #f7f3f6 ">SHOP NOW</span>
                         
                         <!-- Original Clean Logo inside White Pill for absolute clarity -->
-                        <span style="display: flex; align-items: center; justify-content: center; background: #ffffff; padding: 2px 8px; border-radius: 6px; height: 24px;">
+                        <span style="display: flex; align-items: center; justify-content: center; background: #f7f3f6; padding: 2px 8px; border-radius: 6px; height: 24px;">
                             <img src="/static/store_logo/{{ store_name|default:'amazon'|lower|slugify }}.png" 
                                  onerror="this.style.display='none'; document.getElementById('catFallback-{{ forloop.counter }}').style.display='inline';" 
                                  alt="Store Logo" style="max-height: 18px; max-width: 65px; object-fit: contain;">
