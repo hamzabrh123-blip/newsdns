@@ -35,6 +35,18 @@
         "ratingValue": "{{ product.average_rating }}",
         "reviewCount": "{{ product.review_count }}"
       },
+      "review": {
+        "@type": "Review",
+        "reviewRating": {
+          "@type": "Rating",
+          "ratingValue": "{{ product.average_rating }}",
+          "bestRating": "5"
+        },
+        "author": {
+          "@type": "Organization",
+          "name": "Uttar World Verified Buyers"
+        }
+      },
       {% endif %}
       "hasVariant": [
         {% for variant in variants %}
@@ -56,7 +68,36 @@
             "price": "{% if variant.selling_price %}{{ variant.selling_price|floatformat:2 }}{% elif product.selling_price %}{{ product.selling_price|floatformat:2 }}{% else %}{{ product.mrp_price|floatformat:2 }}{% endif %}",
             "priceCurrency": "{% if product.currency == '₹' or product.currency == 'INR' %}INR{% elif product.currency == '$' or product.currency == 'USD' %}USD{% elif product.currency == '€' or product.currency == 'EUR' %}EUR{% elif product.currency %}{{ product.currency|escapejs }}{% else %}INR{% endif %}",
             "availability": "{% if product.is_available and not variant.is_out_of_stock %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
-            "itemCondition": "https://schema.org/NewCondition"
+            "itemCondition": "https://schema.org/NewCondition",
+            "hasMerchantReturnPolicy": {
+              "@type": "MerchantReturnPolicy",
+              "applicableCountry": "IN",
+              "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+              "merchantReturnDays": 7,
+              "returnMethod": "https://schema.org/ReturnByMail"
+            },
+            "shippingDetails": {
+              "@type": "OfferShippingDetails",
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "IN"
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 3,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 3,
+                  "maxValue": 7,
+                  "unitCode": "DAY"
+                }
+              }
+            }
           }
           {% endif %}
         }{% if not forloop.last %},{% endif %}

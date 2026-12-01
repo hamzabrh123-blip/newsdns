@@ -11,9 +11,13 @@
         "@type": "ImageObject",
         "url": "https://uttarworld.com/static/images/uttarworld-shopping-icon.png"
       },
-      "description": "{{ home_seo.meta_description|default:''|striptags|escapejs }}",
-      "keywords": "{{ home_seo.meta_keywords|default:''|striptags|escapejs }}",
-      "email": "mailto:uttarworld.com@gmail.com",
+      {% if home_seo.meta_description %}
+      "description": "{{ home_seo.meta_description|striptags|escapejs }}",
+      {% endif %}
+      {% if home_seo.meta_keywords %}
+      "keywords": "{{ home_seo.meta_keywords|striptags|escapejs }}",
+      {% endif %}
+      "email": "uttarworld.com@gmail.com",
       "sameAs": [
         "https://www.facebook.com/uttarworld"
       ]
@@ -23,8 +27,12 @@
       "@id": "https://uttarworld.com/#website",
       "url": "https://uttarworld.com/",
       "name": "Uttar World Elite Lifestyle Store",
-      "description": "{{ home_seo.meta_description|default:''|striptags|escapejs }}",
-      "keywords": "{{ home_seo.meta_keywords|default:''|striptags|escapejs }}",
+      {% if home_seo.meta_description %}
+      "description": "{{ home_seo.meta_description|striptags|escapejs }}",
+      {% endif %}
+      {% if home_seo.meta_keywords %}
+      "keywords": "{{ home_seo.meta_keywords|striptags|escapejs }}",
+      {% endif %}
       "publisher": {
         "@id": "https://uttarworld.com/#organization"
       }

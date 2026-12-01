@@ -2,70 +2,36 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta name='impact-site-verification' value='66a0796d-8fc8-4e80-b056-713dc1a64b9a'>
+{# Site Verifications #}
+<meta name="impact-site-verification" value="66a0796d-8fc8-4e80-b056-713dc1a64b9a">
+<meta name="p:domain_verify" content="2289db33ccaf1858a149ddbcbf73e2f3">
 
-{# --- SMART CANONICAL TAGS & PAGINATION LINKS --- #}
-{% if request.GET.page %}
-    <link rel="canonical" href="https://uttarworld.com{{ request.path }}?page={{ request.GET.page }}">
-    <!-- Pagination Rel Prev / Next for Google Crawler -->
-    {% if products.has_previous %}
-        <link rel="prev" href="https://uttarworld.com{{ request.path }}{% if products.previous_page_number > 1 %}?page={{ products.previous_page_number }}{% endif %}">
-    {% endif %}
-    {% if products.has_next %}
-        <link rel="next" href="https://uttarworld.com{{ request.path }}?page={{ products.next_page_number }}">
-    {% endif %}
-{% elif category %}
-    <link rel="canonical" href="https://uttarworld.com{{ request.path }}">
-    {% if products.has_next %}
-        <link rel="next" href="https://uttarworld.com{{ request.path }}?page={{ products.next_page_number }}">
-    {% endif %}
-{% elif product %}
-    {# View se pass kiya gaya clean canonical url use hoga taaki ?v= parameter hide ho jaye #}
-    <link rel="canonical" href="{{ canonical_url|default:request.path }}">
-{% else %}
-    <link rel="canonical" href="https://uttarworld.com/">
-{% endif %}
+{% include 'shopping/seo/canonical.html' %}
 
+{# Core Styles & Icons #}
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/style.css' %}">
 <link rel="icon" href="{% static 'images/favicon.ico' %}">
 <link rel="shortcut icon" href="{% static 'images/favicon.ico' %}">
 
+{# Fonts & Icons #}
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
-<!-- Dash.js CDN for .mpd / DASH Video Stream Support -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dashjs/4.7.4/dash.all.min.js"></script>
+{# Deferred Video Stream Libraries #}
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/dashjs/4.7.4/dash.all.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js"></script>
 
-
-<!-- Hls.js CDN for .m3u8 / Myntra Brightcove HLS Video Support -->
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js"></script>
-
-<!-- Pinterest Domain Verification -->
-<meta name="p:domain_verify" content="2289db33ccaf1858a149ddbcbf73e2f3"/>
-
-<!-- Google tag (gtag.js) -->
+{# Google Analytics (GA4) #}
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-584KZTDKXT"></script>
 <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-
     gtag('config', 'G-584KZTDKXT');
 </script>
 
-{% block extra_head %}
-    {# Global Organization & Website Schema #}
-    {% include 'shopping/schema/org_schema.html' %}
-
-    {# Page-Specific Schema #}
-    {% if product %}
-        {% include 'shopping/schema/product_schema.html' %}
-    {% elif category %}
-        {% include 'shopping/schema/category_schema.html' %}
-    {% endif %}
-{% endblock %}
-
+{# Page Meta & OpenGraph/Twitter Tags #}
 {% if product %}
     {% include 'shopping/facebook/product_meta.html' %}
 {% elif category %}
@@ -74,4 +40,17 @@
     {% include 'shopping/facebook/home_meta.html' %}
 {% endif %}
 
+{# Structured Data (JSON-LD) #}
+{% block extra_head %}
+    {% include 'shopping/schema/org_schema.html' %}
+    {% if product %}
+        {% include 'shopping/schema/product_schema.html' %}
+    {% elif category %}
+        {% include 'shopping/schema/category_schema.html' %}
+    {% endif %}
+{% endblock %}
+
+{# Google AdSense #}
+{% if adsense_client %}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}" crossorigin="anonymous"></script>
+{% endif %}

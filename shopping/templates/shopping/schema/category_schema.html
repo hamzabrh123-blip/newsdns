@@ -29,13 +29,15 @@
           {% elif prod.image_url %}
           "image": "{{ prod.image_url|escapejs }}",
           {% endif %}
+          {% if item.selling_price %}
           "offers": {
             "@type": "Offer",
-            "priceCurrency": "{% if prod.currency == '₹' or prod.currency == 'INR' %}INR{% elif prod.currency == '$' or prod.currency == 'USD' %}USD{% elif prod.currency == '€' or prod.currency == 'EUR' %}EUR{% else %}{{ prod.currency|default:'INR'|escapejs }}{% endif %}",
-            "price": "{{ item.selling_price|default:'0' }}",
-            "availability": "https://schema.org/InStock",
+            "priceCurrency": "{% if prod.currency == '₹' or prod.currency == 'INR' %}INR{% elif prod.currency == '$' or product.currency == 'USD' %}USD{% elif prod.currency == '€' or prod.currency == 'EUR' %}EUR{% else %}{{ prod.currency|default:'INR'|escapejs }}{% endif %}",
+            "price": "{{ item.selling_price }}",
+            "availability": "{% if prod.is_available and not var.is_out_of_stock %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
             "url": "https://uttarworld.com{% url 'product_detail' prod.slug %}"
           }
+          {% endif %}
         }
       }{% if not forloop.last %},{% endif %}
           {% endif %}

@@ -1,0 +1,26 @@
+{% comment %} Centralized Canonical & Pagination Tags {% endcomment %}
+
+{% if request.GET.page %}
+    <link rel="canonical" href="https://uttarworld.com{{ request.path }}?page={{ request.GET.page }}">
+    {% if products.has_previous %}
+        <link rel="prev" href="https://uttarworld.com{{ request.path }}{% if products.previous_page_number > 1 %}?page={{ products.previous_page_number }}{% endif %}">
+    {% endif %}
+    {% if products.has_next %}
+        <link rel="next" href="https://uttarworld.com{{ request.path }}?page={{ products.next_page_number }}">
+    {% endif %}
+{% elif category %}
+    <link rel="canonical" href="https://uttarworld.com{{ request.path }}">
+    {% if products.has_next %}
+        <link rel="next" href="https://uttarworld.com{{ request.path }}?page={{ products.next_page_number }}">
+    {% endif %}
+{% elif product %}
+    {% if canonical_url %}
+        <link rel="canonical" href="{% if 'http' in canonical_url %}{{ canonical_url }}{% else %}https://uttarworld.com{{ canonical_url }}{% endif %}">
+    {% else %}
+        <link rel="canonical" href="https://uttarworld.com{{ request.path }}">
+    {% endif %}
+{% elif canonical_url %}
+    <link rel="canonical" href="{% if 'http' in canonical_url %}{{ canonical_url }}{% else %}https://uttarworld.com{{ canonical_url }}{% endif %}">
+{% else %}
+    <link rel="canonical" href="https://uttarworld.com/">
+{% endif %}
