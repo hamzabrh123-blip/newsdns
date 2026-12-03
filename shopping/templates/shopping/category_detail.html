@@ -242,30 +242,33 @@
                         </div>
                     </a>
 
-                    <!-- Exact Match Store Button with Tracking Attributes -->
-{% with store_name=variant.store_name|default:product.store_name %}
-{% with s=store_name|default:'amazon'|lower %}
-<a href="{% if variant.earn_karo_url and variant.earn_karo_url != 'None' %}{{ variant.earn_karo_url }}{% else %}{{ product.earn_karo_url|default:'#' }}{% endif %}"
-   class="cat-shop-btn mt-auto"
-   data-product-id="{{ product.id }}"
-   data-variant-id="{{ variant.id|default:'' }}"
-   data-store-name="{{ store_name|default:'' }}"
-   target="_blank"
-   rel="nofollow noopener"
-   style="background: {% if 'ajio' in s %}#111111{% elif 'myntra' in s %}#ff3f6c{% elif 'meesho' in s %}#9f2089{% elif 'shopsy' in s %}#9333ea{% elif 'jiomart' in s %}#0033a0{% elif 'tatacliq' in s %}#8f37bc{% elif 'hamara' in s %}#059669{% elif 'flipkart' in s %}#2874f0{% elif 'kerala' in s or 'ayurveda' in s %}#065f46{% elif 'libas' in s %}#be185d{% else %}linear-gradient(135deg, #ffd814 0%, #ff9900 100%){% endif %}; color: {% if 'amazon' in s or not store_name %}#111111{% else %}#ffffff{% endif %};">
+<!-- Exact Match Store Button with Tracking Attributes -->
+                    {% with store_name=product.store_name|default:variant.store_name %}
+                    {% with s=store_name|default:'amazon'|lower %}
+                    <a href="{% if variant.earn_karo_url and variant.earn_karo_url != 'None' %}{{ variant.earn_karo_url }}{% else %}{{ product.earn_karo_url|default:'#' }}{% endif %}"
+                       class="cat-shop-btn mt-auto"
+                       data-product-id="{{ product.id }}"
+                       data-variant-id="{{ variant.id|default:'' }}"
+                       data-store-name="{{ store_name|default:'' }}"
+                       target="_blank"
+                       rel="nofollow noopener"
+                       style="background: {% if 'ajio' in s %}#111111{% elif 'myntra' in s %}#ff3f6c{% elif 'meesho' in s %}#9f2089{% elif 'shopsy' in s %}#9333ea{% elif 'jiomart' in s %}#0033a0{% elif 'tatacliq' in s %}#8f37bc{% elif 'hamara' in s %}#059669{% elif 'flipkart' in s %}#2874f0{% elif 'kerala' in s or 'ayurveda' in s %}#065f46{% elif 'libas' in s %}#be185d{% else %}linear-gradient(135deg, #ffd814 0%, #ff9900 100%){% endif %}; color: {% if 'amazon' in s or not store_name %}#111111{% else %}#ffffff{% endif %};">
 
-    <span style="font-size: 13px; font-weight: 900; letter-spacing: 0.3px; pointer-events: none; color: {% if 'amazon' in s or not store_name %}#111111{% else %}#ffffff{% endif %};">SHOP NOW</span>
+                        <span style="font-size: 13px; font-weight: 900; letter-spacing: 0.3px; pointer-events: none; color: {% if 'amazon' in s or not store_name %}#111111{% else %}#ffffff{% endif %};">SHOP NOW</span>
 
-    <!-- Original Clean Logo inside White Pill for absolute clarity -->
-    <span style="display: flex; align-items: center; justify-content: center; background: #ffffff; padding: 2px 8px; border-radius: 6px; height: 24px;">
-        <img src="/static/store_logo/{{ store_name|default:'amazon'|lower|slugify }}.png"
-             onerror="this.style.display='none'; document.getElementById('catFallback-{{ forloop.counter }}').style.display='inline';"
-             alt="{{ store_name|default:'Store' }} Logo"
-             style="max-height: 18px; max-width: 65px; object-fit: contain;">
-    </span>
+                        <!-- Original Clean Logo inside White Pill for absolute clarity -->
+                        <span style="display: flex; align-items: center; justify-content: center; background: #ffffff; padding: 2px 8px; border-radius: 6px; height: 24px;">
+                            <img src="/static/store_logo/{{ store_name|default:'amazon'|lower|slugify }}.png"
+                                 onerror="this.style.display='none'; document.getElementById('catFallback-{{ forloop.counter }}').style.display='inline';"
+                                 alt="{{ store_name|default:'Store' }} Logo"
+                                 style="max-height: 18px; max-width: 65px; object-fit: contain;">
+                        </span>
 
-    <span id="catFallback-{{ forloop.counter }}" style="display:none; font-size: 12px; text-transform: uppercase; pointer-events: none;">{{ store_name|default:'STORE' }}</span>
-</a> 
+                        <span id="catFallback-{{ forloop.counter }}" style="display:none; font-size: 12px; text-transform: uppercase; pointer-events: none;">{{ store_name|default:'STORE' }}</span>
+                    </a>
+                    {% endwith %}
+                    {% endwith %}
+                    
                         <!-- Original Clean Logo inside White Pill for absolute clarity -->
                         <span style="display: flex; align-items: center; justify-content: center; background: #f7f3f6; padding: 2px 8px; border-radius: 6px; height: 24px;">
                             <img src="/static/store_logo/{{ store_name|default:'amazon'|lower|slugify }}.png" 
