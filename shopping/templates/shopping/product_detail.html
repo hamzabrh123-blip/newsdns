@@ -22,18 +22,13 @@
                 <table class="table mb-2">
                     <tbody id="storeDealsContainer">
                         <tr>
-                            <td><strong>{{ variants.0.store_name|default:product.store_name|default:'-' }}</strong></td>
+                            
                             <td>{{ variants.0.size|default:product.default_size|default:'Free Size' }}</td>
                             <td>{{ variants.0.colour|default:product.default_color|default:'Standard' }}</td>
                         </tr>
                     </tbody>
                 </table>
 
-                <div class="product-code-display text-center mb-3">
-                    <span style="background: #fff; padding: 4px 14px; border-radius: 20px; font-weight: 600; border: 1px solid #ddd; font-size: 13px; color: #555;">
-                        Product Code: <span id="displayVariantCode">{{ variants.0.variant_code }}</span>
-                    </span>
-                </div>
                 
                 <!-- Shop Now Button & Tracker Partial Included -->
                 {% include "shopping/partials/shopnow_button.html" %}

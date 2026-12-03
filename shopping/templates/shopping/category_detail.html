@@ -61,7 +61,7 @@
         padding: 1px 5px;
         border-radius: 4px;
     }
-    
+
     /* Desktop Default Image Container Height */
     .product-img-container {
         position: relative;
@@ -107,7 +107,6 @@
             max-height: 280px !important;
             object-fit: contain !important;
             object-position: center !important;
-        
         }
     }
 
@@ -191,7 +190,7 @@
 </style>
 
 <div class="full-bleed-wrapper py-2">
-    
+
     <!-- 1. PRODUCTS GRID SECTION -->
     <div class="row g-1 m-0">
         {% for item in products %}
@@ -223,7 +222,7 @@
 
                         <div>
                             <h6 class="mobile-product-title">{{ product.title }}</h6>
-                            
+
                             <!-- Clean Price Section -->
                             <div class="price-section mb-2">
                                 {% if item.selling_price %}
@@ -234,7 +233,7 @@
                                 {% else %}
                                     <span class="price-tag">{{ product.currency }}{{ item.mrp_price|default:"3999" }}</span>
                                 {% endif %}
-                                
+
                                 {% if item.calculated_discount %}
                                     <span class="discount-badge">{{ item.calculated_discount }}% off</span>
                                 {% endif %}
@@ -242,8 +241,8 @@
                         </div>
                     </a>
 
-<!-- Exact Match Store Button with Tracking Attributes -->
-                    {% with store_name=product.store_name|default:variant.store_name %}
+                    <!-- Exact Match Store Button with Tracking Attributes -->
+                    {% with store_name=product.store_name %}
                     {% with s=store_name|default:'amazon'|lower %}
                     <a href="{% if variant.earn_karo_url and variant.earn_karo_url != 'None' %}{{ variant.earn_karo_url }}{% else %}{{ product.earn_karo_url|default:'#' }}{% endif %}"
                        class="cat-shop-btn mt-auto"
@@ -267,17 +266,6 @@
                         <span id="catFallback-{{ forloop.counter }}" style="display:none; font-size: 12px; text-transform: uppercase; pointer-events: none;">{{ store_name|default:'STORE' }}</span>
                     </a>
                     {% endwith %}
-                    {% endwith %}
-                    
-                        <!-- Original Clean Logo inside White Pill for absolute clarity -->
-                        <span style="display: flex; align-items: center; justify-content: center; background: #f7f3f6; padding: 2px 8px; border-radius: 6px; height: 24px;">
-                            <img src="/static/store_logo/{{ store_name|default:'amazon'|lower|slugify }}.png" 
-                                 onerror="this.style.display='none'; document.getElementById('catFallback-{{ forloop.counter }}').style.display='inline';" 
-                                 alt="Store Logo" style="max-height: 18px; max-width: 65px; object-fit: contain;">
-                        </span>
-                             
-                        <span id="catFallback-{{ forloop.counter }}" style="display:none; font-size: 12px; text-transform: uppercase; pointer-events: none;">{{ store_name|default:'STORE' }}</span>
-                    </a>
                     {% endwith %}
 
                 </div>
