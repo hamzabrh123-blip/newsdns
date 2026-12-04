@@ -40,20 +40,167 @@
         </div>
     </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/dashjs@latest/dist/dash.all.min.js"></script>
 
 <script>
 const currencySymbol = "{{ product.currency|default:'₹' }}";
 const fallbackSellingPrice = parseFloat("{{ display_selling_price|default:product.selling_price|default:product.mrp_price|default:'0' }}");
 const fallbackMrpPrice = parseFloat("{{ display_mrp_price|default:product.mrp_price|default:'0' }}");
 const productFallbackUrl = "{{ product.earn_karo_url|default:'#' }}";
+const productFallbackVideo = "{{ product.video_url|default:'' }}";
+const productFallbackIsShort = "{{ product.is_short|default:'false' }}";
 
-// Page Load hote hi pehle active/first thumbnail par video check chalane ke liye
+let hlsInstance = null;
+let dashInstance = null;
+
 document.addEventListener("DOMContentLoaded", function() {
+    initImageZoom();
     const firstThumb = document.querySelector('.thumb-img');
     if (firstThumb) {
         syncVariant(firstThumb);
+    } else if (productFallbackVideo && productFallbackVideo.trim() !== "" && productFallbackVideo !== "None") {
+        applyVideoState(productFallbackVideo, productFallbackIsShort);
     }
 });
+
+function destroyStreamPlayers() {
+    if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+    }
+    if (dashInstance) {
+        dashInstance.reset();
+        dashInstance = null;
+    }
+}
+
+function getYouTubeEmbedUrl(url) {
+    if (!url) return null;
+    try {
+        const u = new URL(url);
+        if (u.hostname.includes('youtu.be')) {
+            const id = u.pathname.replace('/', '').trim();
+            return id ? `https://www.youtube.com/embed/${id}` : null;
+        }
+        if (u.hostname.includes('youtube.com')) {
+            if (u.pathname.startsWith('/shorts/')) {
+                const id = u.pathname.replace('/shorts/', '').split('/')[0];
+                return id ? `https://www.youtube.com/embed/${id}` : null;
+            }
+            if (u.pathname.startsWith('/embed/')) {
+                return url;
+            }
+            const v = u.searchParams.get('v');
+            return v ? `https://www.youtube.com/embed/${v}` : null;
+        }
+    } catch (e) {}
+    return null;
+}
+
+function detectShortVideo(url, isShortAttr) {
+    const attrFlag = String(isShortAttr || '').toLowerCase() === 'true' || String(isShortAttr || '').toLowerCase() === '1';
+    const lowerUrl = String(url || '').toLowerCase();
+    const urlFlag = lowerUrl.includes('/shorts/') || lowerUrl.includes('shorts') || lowerUrl.includes('/reel/') || lowerUrl.includes('/reels/');
+    return attrFlag || urlFlag;
+}
+
+function applyVideoState(videoUrl, isShortAttr) {
+    const mediaSwitcher = document.getElementById('mediaSwitcherTab');
+    const videoTabLabel = document.getElementById('videoTabLabel');
+    const mainVideo = document.getElementById('mainProductVideo');
+    const shortIframe = document.getElementById('mainShortIframe');
+
+    const rawCandidate = (videoUrl && videoUrl.trim() !== "" && videoUrl !== "None" && videoUrl !== "null")
+        ? videoUrl.trim()
+        : ((productFallbackVideo && productFallbackVideo.trim() !== "" && productFallbackVideo !== "None") ? productFallbackVideo.trim() : "");
+
+    destroyStreamPlayers();
+
+    if (!rawCandidate) {
+        if (mainVideo) {
+            mainVideo.pause();
+            mainVideo.removeAttribute('src');
+            mainVideo.load();
+            mainVideo.style.display = 'none';
+            mainVideo.classList.remove('is-short-video');
+        }
+        if (shortIframe) {
+            shortIframe.src = "";
+            shortIframe.style.display = 'none';
+            shortIframe.classList.remove('is-short-video');
+        }
+        if (mediaSwitcher) {
+            mediaSwitcher.style.setProperty('display', 'none', 'important');
+        }
+        switchMedia('image');
+        return;
+    }
+
+    const isShort = detectShortVideo(rawCandidate, isShortAttr);
+    if (videoTabLabel) {
+        videoTabLabel.innerText = isShort ? "Watch Short" : "Watch Video";
+    }
+
+    const ytEmbed = getYouTubeEmbedUrl(rawCandidate);
+
+    if (ytEmbed) {
+        if (mainVideo) {
+            mainVideo.pause();
+            mainVideo.removeAttribute('src');
+            mainVideo.load();
+            mainVideo.style.display = 'none';
+            mainVideo.classList.remove('is-short-video');
+        }
+        if (shortIframe) {
+            shortIframe.style.display = 'block';
+            shortIframe.classList.toggle('is-short-video', isShort);
+            if (shortIframe.src !== ytEmbed) {
+                shortIframe.src = ytEmbed;
+            }
+        }
+    } else {
+        if (shortIframe) {
+            shortIframe.src = "";
+            shortIframe.style.display = 'none';
+            shortIframe.classList.remove('is-short-video');
+        }
+        if (mainVideo) {
+            mainVideo.style.display = 'block';
+            mainVideo.classList.toggle('is-short-video', isShort);
+
+            const lower = rawCandidate.toLowerCase();
+            if (lower.includes('.m3u8')) {
+                if (window.Hls && Hls.isSupported()) {
+                    hlsInstance = new Hls();
+                    hlsInstance.loadSource(rawCandidate);
+                    hlsInstance.attachMedia(mainVideo);
+                } else if (mainVideo.canPlayType('application/vnd.apple.mpegurl')) {
+                    mainVideo.src = rawCandidate;
+                    mainVideo.load();
+                }
+            } else if (lower.includes('.mpd')) {
+                if (window.dashjs) {
+                    dashInstance = dashjs.MediaPlayer().create();
+                    dashInstance.initialize(mainVideo, rawCandidate, false);
+                } else {
+                    mainVideo.src = rawCandidate;
+                    mainVideo.load();
+                }
+            } else {
+                if (mainVideo.getAttribute('src') !== rawCandidate) {
+                    mainVideo.removeAttribute('src');
+                    mainVideo.src = rawCandidate;
+                    mainVideo.load();
+                }
+            }
+        }
+    }
+
+    if (mediaSwitcher) {
+        mediaSwitcher.style.setProperty('display', 'flex', 'important');
+    }
+}
 
 function syncVariant(el) {
     try {
@@ -61,6 +208,7 @@ function syncVariant(el) {
         const code = el.getAttribute('data-code');
         const rawUrl = el.getAttribute('data-raw-url');
         const videoUrl = el.getAttribute('data-video-url');
+        const isShortAttr = el.getAttribute('data-is-short');
         const storeName = el.getAttribute('data-store-name');
         const size = el.getAttribute('data-size');
         const colour = el.getAttribute('data-colour');
@@ -69,36 +217,30 @@ function syncVariant(el) {
         const sellingPrice = el.getAttribute('data-selling-price');
         const mrpPrice = el.getAttribute('data-mrp-price');
 
-        if (mainImg) mainImg.src = rawUrl;
-        document.getElementById('displayVariantCode').innerText = code;
-        
-        // --- VIDEO SHOW / HIDE & TOGGLE LOGIC ---
-        const mediaSwitcher = document.getElementById('mediaSwitcherTab');
-        const mainVideo = document.getElementById('mainProductVideo');
-
-        if (videoUrl && videoUrl.trim() !== "" && videoUrl !== "None" && videoUrl !== "null") {
-            if (mainVideo) mainVideo.src = videoUrl;
-            if (mediaSwitcher) {
-                mediaSwitcher.style.setProperty('display', 'flex', 'important');
+        if (mainImg && rawUrl) {
+            mainImg.src = rawUrl;
+            const zoomResult = document.getElementById('zoomResult');
+            if (zoomResult) {
+                zoomResult.style.backgroundImage = `url('${rawUrl}')`;
             }
-        } else {
-            if (mainVideo) mainVideo.src = "";
-            if (mediaSwitcher) {
-                mediaSwitcher.style.setProperty('display', 'none', 'important');
-            }
-            switchMedia('image'); // Agar video nahi hai toh default image view par rakho
         }
-        // ----------------------------------------
 
-        document.getElementById('storeDealsContainer').innerHTML = `
-            <tr>
-                <td><strong>${storeName || '-'}</strong></td>
-                <td>${size || '-'}</td>
-                <td>${colour || '-'}</td>
-            </tr>
-        `;
+        const variantCodeEl = document.getElementById('displayVariantCode');
+        if (variantCodeEl) variantCodeEl.innerText = code || '';
 
-        // Dynamic Price & Discount Update Logic
+        applyVideoState(videoUrl, isShortAttr);
+
+        const dealsContainer = document.getElementById('storeDealsContainer');
+        if (dealsContainer) {
+            dealsContainer.innerHTML = `
+                <tr>
+                    <td><strong>${storeName || '-'}</strong></td>
+                    <td>${size || '-'}</td>
+                    <td>${colour || '-'}</td>
+                </tr>
+            `;
+        }
+
         let rawSelling = parseFloat(sellingPrice);
         let rawMrp = parseFloat(mrpPrice);
         let activeSelling = (isNaN(rawSelling) || rawSelling <= 0) ? fallbackSellingPrice : rawSelling;
@@ -111,16 +253,16 @@ function syncVariant(el) {
         const topMrpPrice = document.getElementById('displayMrpPrice');
         const discountBadge = document.getElementById('displayDiscountBadge');
 
-        if (topSellingPrice) { 
-            topSellingPrice.innerText = currencySymbol + finalSpInt; 
+        if (topSellingPrice) {
+            topSellingPrice.innerText = currencySymbol + finalSpInt;
         }
 
         if (topMrpPrice) {
             if (finalMrpInt > finalSpInt && finalMrpInt > 0) {
                 topMrpPrice.innerText = currencySymbol + finalMrpInt;
                 topMrpPrice.style.display = 'inline';
-            } else { 
-                topMrpPrice.style.display = 'none'; 
+            } else {
+                topMrpPrice.style.display = 'none';
             }
         }
 
@@ -129,11 +271,11 @@ function syncVariant(el) {
             if (discPct > 0) {
                 discountBadge.innerText = discPct + "% off";
                 discountBadge.style.display = 'inline-block';
-            } else { 
-                discountBadge.style.display = 'none'; 
+            } else {
+                discountBadge.style.display = 'none';
             }
-        } else if (discountBadge) { 
-            discountBadge.style.display = 'none'; 
+        } else if (discountBadge) {
+            discountBadge.style.display = 'none';
         }
 
         const shopBtn = document.getElementById('masterShopNowBtn');
@@ -148,44 +290,111 @@ function syncVariant(el) {
     } catch (err) { console.error("Sync Error:", err); }
 }
 
-// Media Switcher Toggle Function
 function switchMedia(type) {
     const imgViewport = document.getElementById('viewport');
     const videoViewport = document.getElementById('videoViewport');
     const imgBtn = document.getElementById('showImgBtn');
     const videoBtn = document.getElementById('showVideoBtn');
     const mainVideo = document.getElementById('mainProductVideo');
+    const lens = document.getElementById('lens');
+    const result = document.getElementById('zoomResult');
 
     if (type === 'image') {
-        if(imgViewport) imgViewport.style.display = 'block';
-        if(videoViewport) videoViewport.style.display = 'none';
-        if(mainVideo) mainVideo.pause();
-        
-        if(imgBtn) { 
-            imgBtn.style.background = "#212529"; 
-            imgBtn.style.color = "#fff"; 
+        if (imgViewport) imgViewport.style.display = 'block';
+        if (videoViewport) videoViewport.style.display = 'none';
+        if (mainVideo) mainVideo.pause();
+
+        if (imgBtn) {
+            imgBtn.style.background = "#212529";
+            imgBtn.style.color = "#fff";
             imgBtn.style.border = "none";
         }
-        if(videoBtn) { 
-            videoBtn.style.background = "#f8f9fa"; 
-            videoBtn.style.color = "#333"; 
+        if (videoBtn) {
+            videoBtn.style.background = "#f8f9fa";
+            videoBtn.style.color = "#333";
             videoBtn.style.border = "1px solid #ddd";
         }
     } else {
-        if(imgViewport) imgViewport.style.display = 'none';
-        if(videoViewport) videoViewport.style.display = 'block';
-        
-        if(videoBtn) { 
-            videoBtn.style.background = "linear-gradient(135deg, #ff416c, #ff4b2b)"; 
-            videoBtn.style.color = "#fff"; 
+        if (lens) lens.style.display = 'none';
+        if (result) result.style.display = 'none';
+        if (imgViewport) imgViewport.style.display = 'none';
+        if (videoViewport) videoViewport.style.display = 'block';
+
+        if (videoBtn) {
+            videoBtn.style.background = "linear-gradient(135deg, #ff416c, #ff4b2b)";
+            videoBtn.style.color = "#fff";
             videoBtn.style.border = "none";
         }
-        if(imgBtn) { 
-            imgBtn.style.background = "#f8f9fa"; 
-            imgBtn.style.color = "#333"; 
+        if (imgBtn) {
+            imgBtn.style.background = "#f8f9fa";
+            imgBtn.style.color = "#333";
             imgBtn.style.border = "1px solid #ddd";
         }
     }
+}
+
+function initImageZoom() {
+    const box = document.getElementById('imgViewportBox');
+    const img = document.getElementById('mainProductImg');
+    const lens = document.getElementById('lens');
+    const result = document.getElementById('zoomResult');
+
+    if (!box || !img || !lens || !result) return;
+
+    function getCursorPos(e) {
+        const rect = img.getBoundingClientRect();
+        const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+        const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+        return { x, y, width: rect.width, height: rect.height };
+    }
+
+    function moveLens(e) {
+        if (window.innerWidth < 768) return;
+        const pos = getCursorPos(e);
+        if (pos.x < 0 || pos.y < 0 || pos.x > pos.width || pos.y > pos.height) {
+            hideZoom();
+            return;
+        }
+
+        const lensW = lens.offsetWidth || 90;
+        const lensH = lens.offsetHeight || 90;
+        const resW = result.offsetWidth || 480;
+        const resH = result.offsetHeight || 480;
+
+        let x = pos.x - lensW / 2;
+        let y = pos.y - lensH / 2;
+
+        if (x > pos.width - lensW) x = pos.width - lensW;
+        if (x < 0) x = 0;
+        if (y > pos.height - lensH) y = pos.height - lensH;
+        if (y < 0) y = 0;
+
+        lens.style.left = x + 'px';
+        lens.style.top = y + 'px';
+
+        const cx = resW / lensW;
+        const cy = resH / lensH;
+
+        result.style.backgroundImage = `url('${img.currentSrc || img.src}')`;
+        result.style.backgroundSize = `${pos.width * cx}px ${pos.height * cy}px`;
+        result.style.backgroundPosition = `-${x * cx}px -${y * cy}px`;
+    }
+
+    function showZoom(e) {
+        if (window.innerWidth < 768) return;
+        lens.style.display = 'block';
+        result.style.display = 'block';
+        moveLens(e);
+    }
+
+    function hideZoom() {
+        lens.style.display = 'none';
+        result.style.display = 'none';
+    }
+
+    box.addEventListener('mouseenter', showZoom);
+    box.addEventListener('mousemove', moveLens);
+    box.addEventListener('mouseleave', hideZoom);
 }
 </script>
 {% endblock %}
