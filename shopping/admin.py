@@ -36,7 +36,7 @@ class CategoryAdmin(ImportExportModelAdmin):
 
     @admin.action(description="Submit selected categories to Google")
     def trigger_google_category_submission(self, request, queryset):
-        urls = [f"https://uttarworld.com{cat.get_absolute_url()}" for cat in queryset if cat.slug]
+        urls = [f"https://allshoppinghub.in{cat.get_absolute_url()}" for cat in queryset if cat.slug]
         success, failed = 0, 0
         for url in urls:
             try:
@@ -51,7 +51,7 @@ class CategoryAdmin(ImportExportModelAdmin):
 
     @admin.action(description="Submit selected categories to Bing")
     def trigger_bing_category_submission(self, request, queryset):
-        urls = [f"https://uttarworld.com{cat.get_absolute_url()}" for cat in queryset if cat.slug]
+        urls = [f"https://allshoppinghub.in{cat.get_absolute_url()}" for cat in queryset if cat.slug]
         success = ping_bing_indexing_batch(urls)
         if success:
             self.message_user(request, f"Bing submission successful for {len(urls)} categories.")
@@ -172,7 +172,7 @@ class ProductAdmin(ImportExportModelAdmin):
     @admin.action(description="Submit selected products to Google")
     def trigger_google_submission(self, request, queryset):
         urls = [
-            f"https://uttarworld.com/shopping/product/{p.slug}/"
+            f"https://allshoppinghub.in/shopping/product/{p.slug}/"
             for p in queryset.filter(is_available=True)
             .exclude(slug__isnull=True)
             .exclude(slug="")
@@ -203,7 +203,7 @@ class ProductAdmin(ImportExportModelAdmin):
     @admin.action(description="Submit selected products to Bing")
     def trigger_bing_submission(self, request, queryset):
         urls = [
-            f"https://uttarworld.com/shopping/product/{p.slug}/"
+            f"https://allshoppinghub.in/shopping/product/{p.slug}/"
             for p in queryset.filter(is_available=True)
             .exclude(slug__isnull=True)
             .exclude(slug="")
