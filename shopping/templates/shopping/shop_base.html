@@ -3,6 +3,36 @@
 <html lang="en">
 <head>
     {% include "shopping/includes/head.html" %}
+
+    <style>
+        /* Text selection aur image drag rokne ke liye */
+        body {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* Search aur filter inputs mein likhne/paste karne ki chhoot */
+        input, textarea, select, [contenteditable="true"] {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+            -webkit-touch-callout: default;
+        }
+
+        /* Images ko drag ya touch-save karne se rokne ke liye */
+        img {
+            -webkit-user-drag: none;
+            -khtml-user-drag: none;
+            -moz-user-drag: none;
+            -o-user-drag: none;
+            user-drag: none;
+            -webkit-touch-callout: none;
+        }
+    </style>
 </head>
 <body>
 
@@ -166,6 +196,55 @@
             });
         }
     });
+    </script>
+
+    <!-- Right-Click, Copy, Cut & Image Drag/Save Deterrence -->
+    <script>
+    (function () {
+        function isEditableTarget(target) {
+            return Boolean(target && target.closest && target.closest('input, textarea, select, [contenteditable="true"]'));
+        }
+
+        document.addEventListener('contextmenu', function (e) {
+            if (!isEditableTarget(e.target)) {
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener('copy', function (e) {
+            if (!isEditableTarget(e.target)) {
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener('cut', function (e) {
+            if (!isEditableTarget(e.target)) {
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener('dragstart', function (e) {
+            if (e.target && (e.target.tagName === 'IMG' || (e.target.closest && e.target.closest('img')))) {
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (isEditableTarget(e.target)) return;
+
+            const key = (e.key || '').toLowerCase();
+            const ctrlOrMeta = e.ctrlKey || e.metaKey;
+
+            // Common copy / view-source / save / DevTools shortcuts
+            if (
+                (ctrlOrMeta && ['c', 'x', 'u', 's', 'a', 'p'].includes(key)) ||
+                (ctrlOrMeta && e.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+                e.key === 'F12'
+            ) {
+                e.preventDefault();
+            }
+        });
+    })();
     </script>
 </body>
 </html>
