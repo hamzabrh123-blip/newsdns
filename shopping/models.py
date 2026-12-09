@@ -93,7 +93,7 @@ def ping_bing_indexing(url):
         return False
     endpoint = f"https://bing.com/webmaster/api.svc/json/SubmitUrlbatch?apikey={api_key}"
     headers = {"Content-Type": "application/json; charset=utf-8"}
-    payload = {"siteUrl": "https://uttarworld.com", "urlList": [url]}
+    payload = {"siteUrl": "https://allshoppinghub.in", "urlList": [url]}
     try:
         response = requests.post(endpoint, data=json.dumps(payload), headers=headers, timeout=10)
         return response.status_code == 200
@@ -115,7 +115,7 @@ def ping_bing_indexing_batch(urls):
     submitted_urls = 0
     for start in range(0, total_urls, batch_size):
         batch = urls[start:start + batch_size]
-        payload = {"siteUrl": "https://uttarworld.com", "urlList": batch}
+        payload = {"siteUrl": "https://allshoppinghub.in", "urlList": batch}
         try:
             response = requests.post(endpoint, data=json.dumps(payload), headers=headers, timeout=30)
             if response.status_code == 200:
@@ -127,7 +127,7 @@ def ping_bing_indexing_batch(urls):
 
 def submit_all_products_to_bing():
     products = Product.objects.filter(is_available=True).exclude(slug__isnull=True).exclude(slug="").only("slug")
-    urls = [f"https://uttarworld.com/shopping/product/{product.slug}/" for product in products]
+    urls = [f"https://allshoppinghub.in/shopping/product/{product.slug}/" for product in products]
     return ping_bing_indexing_batch(urls)
 
 
@@ -174,7 +174,7 @@ class Category(models.Model):
         if is_new_image:
             self.handle_upload()
 
-        target_url = f"https://uttarworld.com{self.get_absolute_url()}"
+        target_url = f"https://allshoppinghub.in{self.get_absolute_url()}"
         try:
             ping_google_indexing(target_url)
             ping_bing_indexing(target_url)
@@ -254,7 +254,7 @@ class Product(models.Model):
 
         super().save(*args, **kwargs)
 
-        target_url = f"https://uttarworld.com{self.get_absolute_url()}"
+        target_url = f"https://allshoppinghub.in{self.get_absolute_url()}"
         try:
             ping_google_indexing(target_url)
             ping_bing_indexing(target_url)

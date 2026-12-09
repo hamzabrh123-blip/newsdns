@@ -10,8 +10,8 @@ import os
 from shopping.views import sitemap_shop_xml
 
 
-# --- BRANDING ---
-admin.site.site_header = "Uttar World Management Portal"
+# --- allshoppinghub.in BRANDING ---
+admin.site.site_header = "All Shopping Hub Management Portal"
 admin.site.site_title = "Admin Control Center"
 admin.site.index_title = "Store Management Dashboard"
 

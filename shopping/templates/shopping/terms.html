@@ -6,17 +6,20 @@
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "name": "Terms of Service - Uttar World Elite Lifestyle Store",
-  "description": "Read our terms and conditions for using Uttar World Elite Lifestyle Store.",
+  "name": "Terms of Service - All Shopping Hub",
+  "description": "Read the terms and conditions for using All Shopping Hub.",
   "url": "{{ request.build_absolute_uri }}",
   "publisher": {
     "@type": "Organization",
-    "name": "Uttar World",
+    "name": "All Shopping Hub",
     "url": "{{ request.scheme }}://{{ request.get_host }}"
   }
 }
 </script>
 {% endblock %}
+
+{% block title %}Terms of Service | All Shopping Hub{% endblock %}
+
 {% block content %}
 
 <div class="container my-5">
@@ -24,32 +27,35 @@
         <div class="col-lg-10">
             <h2 class="fw-bold mb-4">Terms of Service</h2>
             <hr class="mb-4">
-            
-            <p>Welcome to <strong>Uttar World Elite Lifestyle Store</strong>. These terms and conditions outline the rules and regulations for the use of our website, located at <a href="https://uttarworld.com">https://uttarworld.com</a>.</p>
-            
+
+            <p>Welcome to <strong>All Shopping Hub</strong>. These terms and conditions outline the rules and regulations for using our multistore shopping website, located at <a href="https://allshoppinghub.in">https://allshoppinghub.in</a>.</p>
+
             <h4 class="mt-4">1. Acceptance of Terms</h4>
-            <p>By accessing this website, we assume you accept these terms and conditions. Do not continue to use <strong>Uttar World Elite Lifestyle Store</strong> if you do not agree to all of the terms and conditions stated on this page.</p>
-            
+            <p>By accessing this website, you agree to accept these terms and conditions. Please discontinue using <strong>All Shopping Hub</strong> if you do not agree with any part of the terms stated on this page.</p>
+
             <h4 class="mt-4">2. License to Use</h4>
-            <p>Unless otherwise stated, <strong>Uttar World Elite Lifestyle Store</strong> and/or its licensors own the intellectual property rights for all material on this website. You may access this for your own personal use subjected to restrictions set in these terms and conditions.</p>
-            
+            <p>Unless otherwise stated, <strong>All Shopping Hub</strong> and/or its licensors own the intellectual property rights for the layout, original text, and branding on this website. You may browse and use this website for your personal, non-commercial shopping research subject to the restrictions in these terms.</p>
+
             <h4 class="mt-4">3. User Responsibilities</h4>
             <p>You must not:</p>
             <ul>
-                <li>Republish material from <strong>Uttar World Elite Lifestyle Store</strong>.</li>
+                <li>Republish material from <strong>All Shopping Hub</strong> without permission.</li>
                 <li>Sell, rent, or sub-license material from our website.</li>
-                <li>Reproduce, duplicate, or copy material from our store for commercial purposes.</li>
-                <li>Use this website in any way that causes damage to the website or impairment of accessibility.</li>
+                <li>Scrape, reproduce, duplicate, or copy listings and content from our website for commercial purposes.</li>
+                <li>Use this website in any way that damages the platform or impairs accessibility for other visitors.</li>
             </ul>
 
-            <h4 class="mt-4">4. Limitation of Liability</h4>
-            <p>In no event shall <strong>Uttar World Elite Lifestyle Store</strong>, nor any of its officers, directors, and employees, be held liable for anything arising out of or in any way connected with your use of this website.</p>
-            
-            <h4 class="mt-4">5. Governing Law</h4>
-            <p>These terms will be governed by and interpreted in accordance with the laws of India, and you submit to the non-exclusive jurisdiction of the courts located in Uttar Pradesh for the resolution of any disputes.</p>
+            <h4 class="mt-4">4. External Partner Stores &amp; Product Information</h4>
+            <p><strong>All Shopping Hub</strong> organizes product information from multiple online stores to help you discover and compare options. Prices, stock availability, offers, and delivery terms are set by the respective partner stores and may change without prior notice. Always verify final details on the partner store before completing a purchase.</p>
+
+            <h4 class="mt-4">5. Limitation of Liability</h4>
+            <p>To the fullest extent permitted by law, <strong>All Shopping Hub</strong> shall not be held liable for any indirect or consequential loss arising from your use of this website or purchases completed on third-party partner stores.</p>
+
+            <h4 class="mt-4">6. Governing Law</h4>
+            <p>These terms are governed by and interpreted in accordance with the laws of India, and any disputes shall be subject to the jurisdiction of the courts located in Uttar Pradesh, India.</p>
 
             <div class="mt-5 p-4 bg-light rounded shadow-sm text-center">
-                <p>If you have any questions regarding these Terms, please contact us.</p>
+                <p>If you have any questions regarding these Terms, feel free to email us at <a href="mailto:hamzabrh@gmail.com">hamzabrh@gmail.com</a> or visit our contact page.</p>
                 <a href="{% url 'contact' %}" class="btn btn-dark">Contact Us</a>
             </div>
         </div>

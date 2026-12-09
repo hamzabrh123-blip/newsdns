@@ -588,7 +588,7 @@ def sitemap_shop_xml(request):
         .order_by("name")
     )
 
-    site_url = "https://uttarworld.com"
+    site_url = "https://allshoppinghub.in"
 
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
     xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -633,7 +633,7 @@ def sitemap_shop_xml(request):
     )
 
 def video_sitemap_xml(request):
-    site_url = "https://uttarworld.com"
+    site_url = "https://allshoppinghub.in"
 
     products = (
         Product.objects.filter(

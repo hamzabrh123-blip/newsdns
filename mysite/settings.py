@@ -14,8 +14,9 @@ DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
 SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-fallback-key-2026")
 
 ALLOWED_HOSTS = [
-    'uttarworld.com',         
-    'www.uttarworld.com', 
+    'allshoppinghub.in',         
+    'www.allshoppinghub.in',
+    'newsdns-m8s1.onrender.com', 
     '127.0.0.1',             
     'localhost',     
 ]
@@ -33,8 +34,9 @@ if not DEBUG:
     SECURE_HSTS_PRELOAD = True
 
 CSRF_TRUSTED_ORIGINS = [
-    'https://uttarworld.com',
-    'https://www.uttarworld.com',
+    "https://allshoppinghub.in",
+    "https://www.allshoppinghub.in",
+    "https://newsdns-m8s1.onrender.com",
 ]
 
 # 4. Apps & Middleware

@@ -1,21 +1,21 @@
-{% with main_url="https://uttarworld.com"|add:request.path %}
+{% with main_url="https://allshoppinghub.in"|add:request.path %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://uttarworld.com/#organization",
-      "name": "Uttar World Elite Lifestyle Store",
-      "url": "https://uttarworld.com/"
+      "@id": "https://allshoppinghub.in/#organization",
+      "name": "All Shopping Hub",
+      "url": "https://allshoppinghub.in/"
     },
     {
       "@type": "WebSite",
-      "@id": "https://uttarworld.com/#website",
-      "url": "https://uttarworld.com/",
-      "name": "Uttar World Elite Lifestyle Store",
+      "@id": "https://allshoppinghub.in/#website",
+      "url": "https://allshoppinghub.in/",
+      "name": "All Shopping Hub",
       "publisher": {
-        "@id": "https://uttarworld.com/#organization"
+        "@id": "https://allshoppinghub.in/#organization"
       }
     },
     {
@@ -27,7 +27,7 @@
       "description": "{{ product.meta_description|default:product.title|striptags|truncatechars:300|escapejs }}",
       "brand": {
         "@type": "Brand",
-        "name": "Uttar World"
+        "name": "All Shopping Hub"
       },
       {% if product.average_rating and product.review_count %}
       "aggregateRating": {
@@ -44,7 +44,7 @@
         },
         "author": {
           "@type": "Organization",
-          "name": "Uttar World Verified Buyers"
+          "name": "All Shopping Hub Verified Buyers"
         }
       },
       {% endif %}
@@ -115,11 +115,11 @@
         "@id": "{{ main_url|escapejs }}#product-group"
       },
       {% with first_variant=variants|first %}
-      "thumbnailUrl": "{% if product.video_thumbnail_url %}{{ product.video_thumbnail_url|escapejs }}{% elif first_variant and first_variant.image_url %}{{ first_variant.image_url|escapejs }}{% elif product.image_url %}{{ product.image_url|escapejs }}{% else %}https://uttarworld.com/static/default-thumb.jpg{% endif %}",
+      "thumbnailUrl": "{% if product.video_thumbnail_url %}{{ product.video_thumbnail_url|escapejs }}{% elif first_variant and first_variant.image_url %}{{ first_variant.image_url|escapejs }}{% elif product.image_url %}{{ product.image_url|escapejs }}{% else %}https://allshoppinghub.in/static/default-thumb.jpg{% endif %}",
       {% endwith %}
       "uploadDate": "{{ product.video_upload_date|date:'c' }}",
       "publisher": {
-        "@id": "https://uttarworld.com/#organization"
+        "@id": "https://allshoppinghub.in/#organization"
       }
       {% if product.video_content_url %},
       "contentUrl": "{{ product.video_content_url|escapejs }}"
