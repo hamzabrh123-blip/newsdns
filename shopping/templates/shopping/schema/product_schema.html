@@ -55,14 +55,14 @@
           "@id": "{{ main_url|escapejs }}?v={{ variant.id }}#product",
           "name": "{{ product.title|escapejs }}{% if variant.variant_code %} - {{ variant.variant_code|escapejs }}{% else %} - Variant {{ variant.id }}{% endif %}",
           "sku": "{{ variant.variant_code|default:variant.id|escapejs }}",
-          "url": "{{ main_url|escapejs }}?v={{ variant.id }}",
+          "url": "{{ main_url|escapejs }}?v={{ variant.id }}"
           {% if variant.image_url %}
-          "image": "{{ variant.image_url|escapejs }}",
+          ,"image": "{{ variant.image_url|escapejs }}"
           {% elif product.image_url %}
-          "image": "{{ product.image_url|escapejs }}",
+          ,"image": "{{ product.image_url|escapejs }}"
           {% endif %}
           {% if variant.selling_price or product.selling_price or product.mrp_price %}
-          "offers": {
+          ,"offers": {
             "@type": "Offer",
             "url": "{{ main_url|escapejs }}?v={{ variant.id }}",
             "price": "{% if variant.selling_price %}{{ variant.selling_price|floatformat:2 }}{% elif product.selling_price %}{{ product.selling_price|floatformat:2 }}{% else %}{{ product.mrp_price|floatformat:2 }}{% endif %}",
