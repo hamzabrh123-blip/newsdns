@@ -1,6 +1,7 @@
-from django.urls import path
+from django.urls import path, include
 from django.http import HttpResponse
 from . import views
+from .redirects import seo_urlpatterns
 
 
 # =========================================================
@@ -77,4 +78,7 @@ urlpatterns = [
 
     # 6. Click Tracking Endpoint
     path("api/track-shop-click/", views.track_shop_now_click, name="track_shop_click"),
+
+    # 7. Legacy Category & Product Redirects / 410 Fallback
+    path("", include(seo_urlpatterns)),
 ]

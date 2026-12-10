@@ -1,6 +1,6 @@
 from django.contrib import admin
-from django.urls import path, include
-from django.http import HttpResponse
+from django.urls import path, include, re_path
+from django.http import HttpResponse, HttpResponseGone
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.static import serve
@@ -23,6 +23,10 @@ def google_verify(request):
     )
 
 
+def force_410(request, path=None):
+    return HttpResponseGone("410 Gone")
+
+
 urlpatterns = [
     # 1. Google Verification
     path("google21a82f00fad0f9b3.html", google_verify),
@@ -35,9 +39,9 @@ urlpatterns = [
     path('control-panel/', admin.site.urls),
     path('ckeditor/', include('ckeditor_uploader.urls')),
     path('feedback/', include('feedback.urls')),
-    
+
     # 4. SHOPPING (ROOT par)
-    path('', include('shopping.urls')), 
+    path('', include('shopping.urls')),
 ]
 
 # Static aur Media files handling
@@ -49,3 +53,8 @@ else:
     urlpatterns += [
         path('static/<path:path>', serve, {'document_root': settings.STATIC_ROOT}),
     ]
+
+# 5. Sabhi unmatched / bot / dead URLs ke liye 410 Gone (sabse aakhir mein)
+urlpatterns += [
+    re_path(r"^.*$", force_410),
+]

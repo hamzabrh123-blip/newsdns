@@ -2,7 +2,7 @@
 
 from django.urls import re_path
 from django.shortcuts import redirect
-from django.http import Http404
+from django.http import HttpResponseGone
 
 from .models import Product, Category
 
@@ -31,7 +31,7 @@ def product_redirect(request, path):
     if product:
         return redirect(f"/shopping/product/{product.slug}/", permanent=True)
 
-    raise Http404("Product not found")
+    return HttpResponseGone("410 Gone")
 
 
 # =========================================================
@@ -46,7 +46,7 @@ def category_redirect(request, path):
     if category:
         return redirect(f"/shopping/category/{category.slug}/", permanent=True)
 
-    raise Http404("Category not found")
+    return HttpResponseGone("410 Gone")
 
 
 # =========================================================
