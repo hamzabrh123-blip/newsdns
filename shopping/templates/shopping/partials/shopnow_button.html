@@ -52,6 +52,7 @@
     <span id="fallbackStoreName" style="display:none; font-size: 19px; font-weight: 900; text-transform: uppercase; pointer-events: none;">{{ variants.0.store_name|default:product.store_name|default:'STORE' }}</span>
 </a>
 
+
 <script>
 function updateStoreButtonColor(storeName) {
     const btn = document.getElementById('masterShopNowBtn');
@@ -62,27 +63,27 @@ function updateStoreButtonColor(storeName) {
     let bgStyle = "";
 
     if (s.includes('ajio')) {
-        bgStyle = "#111111"; // Jet Black
+        bgStyle = "#111111";
     } else if (s.includes('myntra')) {
-        bgStyle = "#ff3f6c"; // Hot Pink / Red
+        bgStyle = "#ff3f6c";
     } else if (s.includes('meesho')) {
-        bgStyle = "#3ac1dc"; // Royal Purple
+        bgStyle = "#3ac1dc";
     } else if (s.includes('shopsy')) {
-        bgStyle = "#9333ea"; // Purple (Shopsy Brand)
+        bgStyle = "#9333ea";
     } else if (s.includes('jiomart')) {
-        bgStyle = "#008ecc"; // JioMart Blue
+        bgStyle = "#008ecc";
     } else if (s.includes('tatacliq')) {
-        bgStyle = "#e11d48"; // Tata CLiQ Red / Rose
+        bgStyle = "#e11d48";
     } else if (s.includes('hamara') || s.includes('hamaramall')) {
-        bgStyle = "#e84ff6"; // Rich Emerald Green
+        bgStyle = "#e84ff6";
     } else if (s.includes('flipkart')) {
-        bgStyle = "#2874f0"; // Electric Blue
+        bgStyle = "#2874f0";
     } else if (s.includes('kerala') || s.includes('ayurveda')) {
-        bgStyle = "#065f46"; // Deep Forest Teal
+        bgStyle = "#065f46";
     } else if (s.includes('libas')) {
-        bgStyle = "#be185d"; // Vibrant Magenta
+        bgStyle = "#be185d";
     } else {
-        bgStyle = "linear-gradient(135deg, #de2915 0%, #e8e877 100%)";
+        bgStyle = "linear-gradient(135deg, #ffd814 0%, #ff9900 100%)";
         textColor = "#111";
     }
 
@@ -90,9 +91,42 @@ function updateStoreButtonColor(storeName) {
     btn.style.color = textColor;
 }
 
-// Page load par initial store name ke hisab se color set karo
-window.addEventListener('load', function() {
+document.addEventListener('DOMContentLoaded', function() {
     const initialStore = "{{ variants.0.store_name|default:product.store_name|default:'amazon' }}";
     updateStoreButtonColor(initialStore);
+
+    // Dynamic Tracking function
+    function sendTrackingPayload(prodId, varId, store) {
+        const payload = JSON.stringify({ prodId,
+            variant_id: varId,
+            store_name: store,
+            traffic_source: document.referrer || "Direct"
+        });
+
+        const url = "/api/track-shop-click/";
+        
+        if (navigator.sendBeacon) {
+            navigator.sendBeacon(url, new Blob([payload], { type: 'application/json' }));
+        } else {
+            fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: payload,
+                keepalive: true
+            }).catch(e => console.log("Tracker error:", e));
+        }
+    }
+
+    // Detail page button tracking
+    const mainBtn = document.getElementById('masterShopNowBtn');
+    if (mainBtn) {
+        mainBtn.addEventListener('click', function() {
+            sendTrackingPayload(
+                this.getAttribute('data-product-id'),
+                this.getAttribute('data-variant-id'),
+                this.getAttribute('data-store-name')
+            );
+        });
+    }
 });
 </script>

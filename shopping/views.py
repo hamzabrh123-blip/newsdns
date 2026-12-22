@@ -749,58 +749,67 @@ def track_shop_now_click(request):
 
     product_id = data.get("product_id")
     variant_id = data.get("variant_id")
-    raw_source = data.get("traffic_source", "").strip().lower()
+    raw_source = data.get("store_name", "").strip()
 
     product = None
     variant = None
-    store_name = ""
 
     if product_id:
         try:
-            product = Product.objects.get(pk=product_id)
-            store_name = (product.store_name or "").strip()
-        except (Product.DoesNotExist, TypeError, ValueError):
+            product = Product.objects.filter(pk=product_id).first()
+            if product and not store_name:
+                store_name = (product.store_name or "").strip()
+        except Exception:
             pass
 
     if variant_id and product:
-        variant = ProductVariant.objects.filter(pk=variant_id, product=product).first()
-        if variant and getattr(variant, 'store_name', None):
-            store_name = variant.store_name.strip() or store_name
+        try:
+            variant = ProductVariant.objects.filter(pk=variant_id, product=product).first()
+            if variant and getattr(variant, 'store_name', None):
+                store_name = variant.store_name or store_name.strip()
+        except Exception:
+            pass
 
     ip_address = _get_client_ip(request)
     cf_country = (request.META.get("HTTP_CF_IPCOUNTRY") or "").upper()
     country_code, city, state = _lookup_geo_ip(ip_address)
-    effective_country = cf_country or country_code
+    effective_country = cf_country or country_code or "IN"
 
-    if effective_country and effective_country != "IN":
-        return JsonResponse({"status": "ignored", "reason": "non-india"})
-
-    if "google.com" in raw_source:
-        traffic_source = "Google"
-    elif "pinterest.com" in raw_source:
-        traffic_source = "Pinterest"
-    elif "facebook.com" in raw_source or "fb.me" in raw_source:
+    user_agent = request.META.get('HTTP_USER_AGENT', '').lower()
+    referrer = request.META.get('HTTP_REFERER', '').lower()
+    
+  # Detect exact traffic source
+    if "google" in referrer or "google.com" in referrer:
+        traffic_source = "Google Search"
+    elif "facebook" in referrer or "fb.me" in referrer:
         traffic_source = "Facebook"
-    elif "instagram.com" in raw_source:
+    elif "instagram" in referrer:
         traffic_source = "Instagram"
-    elif "whatsapp" in raw_source:
+    elif "whatsapp" in referrer:
         traffic_source = "WhatsApp"
+    elif "pinterest" in referrer:
+        traffic_source = "Pinterest"
+    elif any(bot in user_agent for bot in ['bot', 'crawl', 'spider', 'googlebot', 'bingbot']):
+        traffic_source = "Bot"
     else:
-        traffic_source = "Direct"
+        traffic_source = "Direct/Organic"
 
     try:
+        # Create Click in Admin DB
         ShopNowClick.objects.create(
             product=product,
             variant=variant,
-            store_name=store_name,
+            store_name=store_name or "Unknown Store",
             traffic_source=traffic_source,
-            city=city,
-            country=effective_country or "IN",
+            city=city or "Unknown",
+            country=effective_country,
+            clicked_at=timezone.now()
         )
 
+        # Cleanup old logs (keep last 30 days)
         one_month_ago = timezone.now() - timedelta(days=30)
         ShopNowClick.objects.filter(clicked_at__lt=one_month_ago).delete()
 
-        return JsonResponse({"status": "success", "city": city})
+        return JsonResponse({"status": "success", "recorded": True})
     except Exception as e:
-        return JsonResponse({"status": "error", "message": str(e)}, status=400)
+        return JsonResponse({"status": "error", "message": str(e)}, status=500)
