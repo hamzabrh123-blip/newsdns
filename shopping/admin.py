@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.db import models
 from django.forms import Textarea, TextInput
 from django.utils.html import format_html
+from django.utils.timezone import localtime
 from import_export.admin import ImportExportModelAdmin
 
 from .indexing_utils import notify_google_indexing
@@ -198,7 +199,7 @@ class ProductAdmin(ImportExportModelAdmin):
 
         self.message_user(request, f"Google submission: {success} successful, {failed} failed.")
         for error in errors:
-            self.message_user(error[:1000], level="WARNING")
+            self.message_user(request, error[:1000], level="WARNING")
 
     @admin.action(description="Submit selected products to Bing")
     def trigger_bing_submission(self, request, queryset):
@@ -260,22 +261,50 @@ class StoreConfigurationAdmin(admin.ModelAdmin):
 @admin.register(ShopNowClick)
 class ShopNowClickAdmin(admin.ModelAdmin):
     list_display = (
-        "clicked_at",
-        "product",
-        "variant",
+        "id",
+        "display_clicked_at",
+        "display_product",
+        "display_variant",
         "store_name",
-        "traffic_source",
+        "display_traffic_source",
         "city",
         "country",
     )
-    list_filter = ("store_name", "traffic_source", "country", "clicked_at")
+    list_filter = ("store_name", "country", "clicked_at")
     search_fields = (
         "product__title",
         "store_name",
         "city",
         "country",
-        "traffic_source",
-        "variant__variant_code",
     )
-    ordering = ("-clicked_at",)
+    ordering = ("-id", "-clicked_at")
     readonly_fields = ("clicked_at",)
+    list_per_page = 50
+
+    def display_clicked_at(self, obj):
+        if obj.clicked_at:
+            return localtime(obj.clicked_at).strftime("%d-%b-%Y %I:%M %p")
+        return "-"
+    display_clicked_at.short_description = "Clicked At (IST)"
+    display_clicked_at.admin_order_field = "clicked_at"
+
+    def display_product(self, obj):
+        if obj.product:
+            return format_html(
+                '<a href="/admin/shopping/product/{}/change/" target="_blank">{}</a>',
+                obj.product.id,
+                obj.product.title[:40] + ("..." if len(obj.product.title) > 40 else "")
+            )
+        return "-"
+    display_product.short_description = "Product"
+
+    def display_variant(self, obj):
+        if obj.variant:
+            code = getattr(obj.variant, 'variant_code', None) or f"ID: {obj.variant.id}"
+            return f"{code} ({obj.variant.size or ''} {obj.variant.colour or ''})".strip()
+        return "-"
+    display_variant.short_description = "Variant"
+
+    def display_traffic_source(self, obj):
+        return getattr(obj, 'traffic_source', None) or "Direct"
+    display_traffic_source.short_description = "Traffic Source"
