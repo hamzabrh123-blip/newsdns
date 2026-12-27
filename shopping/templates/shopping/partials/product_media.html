@@ -45,6 +45,25 @@
     margin: 0 auto;
     display: block;
 }
+/* Horizontal YouTube video mode */
+#mainShortIframe:not(.is-short-video) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 480px;
+    display: block;
+}
+.yt-fallback-bar {
+    margin-top: 8px;
+    font-size: 13px;
+}
+.yt-fallback-bar a {
+    color: #dc3545;
+    font-weight: 600;
+    text-decoration: none;
+}
+.yt-fallback-bar a:hover {
+    text-decoration: underline;
+}
 @media (max-width: 767px) {
     .img-zoom-lens,
     .img-zoom-result {
@@ -94,7 +113,7 @@
         <div class="img-zoom-container" id="viewport" style="display: block;">
             <div class="main-img-viewport" id="imgViewportBox" style="position: relative;">
                 <img id="mainProductImg" src="{{ variants.0.image_url|default:'' }}" alt="{{ product.title }}"
-     style="width: 100%; border-radius: 8px; object-fit: contain; max-height: 480px; display: block;">
+                     style="width: 100%; border-radius: 8px; object-fit: contain; max-height: 480px; display: block;">
                 <div id="lens" class="img-zoom-lens"></div>
             </div>
             <div id="zoomResult" class="img-zoom-result"></div>
@@ -112,10 +131,18 @@
 
             <iframe id="mainShortIframe"
                     src=""
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    title="{{ product.title }} Video"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowfullscreen
                     loading="lazy"
                     style="display: none; width: 100%; max-height: 480px; border: 0; border-radius: 8px; background: #000;"></iframe>
+
+            <div id="ytFallbackBar" class="yt-fallback-bar" style="display: none;">
+                <a id="ytWatchLink" href="#" target="_blank" rel="noopener noreferrer">
+                    <i class="bi bi-box-arrow-up-right me-1"></i> Open Hindi Review on YouTube
+                </a>
+            </div>
         </div>
 
         <!-- Mobile Thumbnails -->
@@ -142,3 +169,142 @@
         </div>
     </div>
 </div>
+
+<script>
+(function () {
+    function extractYouTubeId(rawUrl) {
+        if (!rawUrl) return null;
+        const input = String(rawUrl).trim();
+        if (!input || input === 'None' || input === 'null') return null;
+
+        if (/^[A-Za-z0-9_-]{11}$/.test(input)) {
+            return input;
+        }
+
+        try {
+            const u = new URL(input);
+            const host = u.hostname.toLowerCase();
+            const path = u.pathname || '';
+
+            if (host.includes('youtu.be')) {
+                const id = path.replace(/^\/+/, '').split('/')[0];
+                return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+            }
+
+            if (host.includes('youtube.com') || host.includes('youtube-nocookie.com')) {
+                if (path === '/watch') {
+                    const v = u.searchParams.get('v');
+                    return v && /^[A-Za-z0-9_-]{11}$/.test(v) ? v : null;
+                }
+                const m = path.match(/^\/(shorts|embed|v|live)\/([A-Za-z0-9_-]{11})/);
+                if (m) return m[2];
+            }
+        } catch (_) {
+            const m = input.match(/(?:shorts\/|embed\/|v\/|live\/|youtu\.be\/|[?&]v=)([A-Za-z0-9_-]{11})/);
+            if (m) return m[1];
+        }
+        return null;
+    }
+
+    function parseIsShort(val, rawUrl) {
+        if (String(val).toLowerCase() === 'true' || String(val) === '1') return true;
+        return typeof rawUrl === 'string' && rawUrl.includes('/shorts/');
+    }
+
+    window.renderProductVideo = function (rawUrl, isShortFlag) {
+        const videoEl = document.getElementById('mainProductVideo');
+        const iframeEl = document.getElementById('mainShortIframe');
+        const fallbackBar = document.getElementById('ytFallbackBar');
+        const watchLink = document.getElementById('ytWatchLink');
+
+        const cleaned = (rawUrl && rawUrl !== 'None' && rawUrl !== 'null') ? String(rawUrl).trim() : '';
+        const ytId = extractYouTubeId(cleaned);
+        const isShort = parseIsShort(isShortFlag, cleaned);
+
+        if (ytId) {
+            if (videoEl) {
+                videoEl.pause();
+                videoEl.removeAttribute('src');
+                videoEl.style.display = 'none';
+                videoEl.classList.remove('is-short-video');
+            }
+            if (iframeEl) {
+                iframeEl.classList.toggle('is-short-video', isShort);
+                iframeEl.referrerPolicy = 'strict-origin-when-cross-origin';
+                iframeEl.src = `https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1`;
+                iframeEl.style.display = 'block';
+            }
+            if (fallbackBar && watchLink) {
+                watchLink.href = isShort
+                    ? `https://www.youtube.com/shorts/${ytId}`
+                    : `https://www.youtube.com/watch?v=${ytId}`;
+                fallbackBar.style.display = 'block';
+            }
+            return;
+        }
+
+        // Direct MP4 / M3U8 / MPD fallback
+        if (iframeEl) {
+            iframeEl.src = '';
+            iframeEl.style.display = 'none';
+            iframeEl.classList.remove('is-short-video');
+        }
+        if (fallbackBar) {
+            fallbackBar.style.display = 'none';
+        }
+        if (videoEl) {
+            videoEl.classList.toggle('is-short-video', isShort);
+            videoEl.src = cleaned;
+            videoEl.style.display = cleaned ? 'block' : 'none';
+        }
+    };
+
+    window.switchMedia = function (mode) {
+        const imgViewport = document.getElementById('viewport');
+        const videoViewport = document.getElementById('videoViewport');
+        const showImgBtn = document.getElementById('showImgBtn');
+        const showVideoBtn = document.getElementById('showVideoBtn');
+        const activeThumb = document.querySelector('.thumb-img.thumb-active') || document.querySelector('.thumb-img');
+
+        if (mode === 'video') {
+            if (imgViewport) imgViewport.style.display = 'none';
+            if (videoViewport) videoViewport.style.display = 'block';
+            if (activeThumb) {
+                window.renderProductVideo(
+                    activeThumb.getAttribute('data-video-url'),
+                    activeThumb.getAttribute('data-is-short')
+                );
+            }
+            if (showImgBtn) {
+                showImgBtn.classList.remove('active');
+                showImgBtn.style.background = '#f8f9fa';
+                showImgBtn.style.color = '#333';
+            }
+            if (showVideoBtn) {
+                showVideoBtn.classList.add('active');
+                showVideoBtn.style.background = '#212529';
+                showVideoBtn.style.color = '#fff';
+            }
+        } else {
+            if (videoViewport) videoViewport.style.display = 'none';
+            if (imgViewport) imgViewport.style.display = 'block';
+
+            const videoEl = document.getElementById('mainProductVideo');
+            const iframeEl = document.getElementById('mainShortIframe');
+            if (videoEl) videoEl.pause();
+            if (iframeEl) iframeEl.src = '';
+
+            if (showVideoBtn) {
+                showVideoBtn.classList.remove('active');
+                showVideoBtn.style.background = '#f8f9fa';
+                showVideoBtn.style.color = '#333';
+            }
+            if (showImgBtn) {
+                showImgBtn.classList.add('active');
+                showImgBtn.style.background = '#212529';
+                showImgBtn.style.color = '#fff';
+            }
+        }
+    };
+})();
+</script>
