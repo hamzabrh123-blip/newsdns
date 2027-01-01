@@ -47,17 +47,10 @@ from .schema import (
 )
 
 # shop_home mein:
-context["org_schema_json"] = to_json_ld(build_org_schema(context.get("home_seo")))
 
 # category_detail mein:
-context["category_schema_json"] = to_json_ld(
-    build_category_schema(request, category, products_page)
-)
 
 # product_detail mein:
-context["product_schema_json"] = to_json_ld(
-    build_product_schema(request, product, variants)
-)
 
 
 
@@ -127,6 +120,7 @@ def shop_home(request):
         'is_homepage': True,
     })
 
+    context["org_schema_json"] = to_json_ld(build_org_schema(context.get("home_seo")))
     return render(
         request,
         'shopping/shop_home.html',
@@ -236,6 +230,7 @@ def category_detail(request, slug):
         'products': products_page,
     })
 
+    context["category_schema_json"] = to_json_ld(build_category_schema(request, category, products_page))
     return render(
         request,
         'shopping/category_detail.html',
@@ -333,6 +328,7 @@ def product_detail(request, slug):
         id=product.id
     ).distinct().order_by('?')[:12]
 
+    context["product_schema_json"] = to_json_ld(build_product_schema(request, product, variants))
     return render(
         request,
         'shopping/product_detail.html',
