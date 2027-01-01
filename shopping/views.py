@@ -1,4 +1,4 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse, JsonResponse
 from django.template.loader import render_to_string
 from django.core.paginator import Paginator
@@ -8,6 +8,7 @@ from urllib.parse import urlparse, parse_qs, urlsplit
 from xml.sax.saxutils import escape
 from datetime import timedelta
 from django.utils import timezone
+
 
 from django.db.models import (
     Q,
@@ -30,12 +31,34 @@ import urllib.request
 from .models import (
     Product,
     ProductVariant,
+    ShopNowClick,
     Category,
     HomeSlider,
     DropdownMenu,
     HomeSection,
     HomePageSEO
 )
+
+from .schema import (
+    build_org_schema,
+    build_category_schema,
+    build_product_schema,
+    to_json_ld,
+)
+
+# shop_home mein:
+context["org_schema_json"] = to_json_ld(build_org_schema(context.get("home_seo")))
+
+# category_detail mein:
+context["category_schema_json"] = to_json_ld(
+    build_category_schema(request, category, products_page)
+)
+
+# product_detail mein:
+context["product_schema_json"] = to_json_ld(
+    build_product_schema(request, product, variants)
+)
+
 
 
 def gone_view(request, *args, **kwargs):
@@ -813,3 +836,4 @@ def track_shop_now_click(request):
         return JsonResponse({"status": "success", "recorded": True})
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)}, status=500)
+

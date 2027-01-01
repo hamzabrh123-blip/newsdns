@@ -46,13 +46,22 @@
 
 {# Structured Data (JSON-LD) #}
 {% block extra_head %}
-    {% include 'shopping/schema/org_schema.html' %}
-    {% if product %}
-        {% include 'shopping/schema/product_schema.html' %}
-    {% elif category %}
-        {% include 'shopping/schema/category_schema.html' %}
+    {% if product_schema_json %}
+        <script type="application/ld+json">{{ product_schema_json|safe }}</script>
+    {% elif category_schema_json %}
+        <script type="application/ld+json">{{ category_schema_json|safe }}</script>
+    {% elif org_schema_json %}
+        <script type="application/ld+json">{{ org_schema_json|safe }}</script>
+    {% else %}
+        {% include 'shopping/schema/org_schema.html' %}
+        {% if product %}
+            {% include 'shopping/schema/product_schema.html' %}
+        {% elif category %}
+            {% include 'shopping/schema/category_schema.html' %}
+        {% endif %}
     {% endif %}
 {% endblock %}
+
 
 {# Google AdSense #}
 {% if adsense_client %}
